@@ -22,7 +22,7 @@ public class Scanner {
 		}
 	}
 	
-	public Token nextToken() {
+	public Token nextToken() throws Exception {
 		char currentChar;
 		String content = "";
 		state = 0;
@@ -38,6 +38,16 @@ public class Scanner {
 				if(isLetter(currentChar)) {
 					content+=currentChar;
 					state = 1;
+				} else if (isDigit(currentChar)) {
+					content += currentChar;
+					this.state = 2;
+				} else if(isMathOperator(currentChar)) {
+					content+=currentChar;
+					return new Token(TokenType.MATH_OPERATOR, content);
+				}else if(isSpace(currentChar)) {
+					this.state = 0;
+				} else {
+					throw new Exception("Unrecognized symbol \'" + currentChar + "\'");
 				}
 				break;
 			case 1:
@@ -45,12 +55,21 @@ public class Scanner {
 					content+=currentChar;
 					state = 1;
 				} else {
-					state = 2;
+					back();
+					return new Token(TokenType.IDENTIFIER, content);
 				}
 				break;
 			case 2:
-				back();
-				return new Token(TokenType.IDENTIFIER, content);
+				if(isDigit(currentChar)) {
+					content += currentChar;
+					this.state = 2;
+				} else if(isLetter(currentChar)) {
+					throw new Exception("Number Malformed: expected number received \'"+currentChar+"\'");
+				} else {
+					back();
+					return new Token(TokenType.NUMBER, content);
+				}
+				break;
 			}
 		}
 	}
@@ -59,12 +78,16 @@ public class Scanner {
 		return (c>='a' && c <= 'z') || (c>='A' && c <= 'Z');		
 	}
 	
+	private boolean isSpace(char currentChar) {
+		return (currentChar == ' ' || currentChar == '\n' || currentChar == '\t' || currentChar == '\r');
+	}
+	
 	private boolean isDigit(char c) {
 		return c >= '0' && c <= '9';
 	}
 	
 	private boolean isMathOperator(char c) {
-		return c == '+' || c == '-' || c == '*' || c == '/';
+		return (c == '+' || c == '-' || c == '*' || c == '/');
 	}
 	
 	private boolean isRelOperator(char c) {
