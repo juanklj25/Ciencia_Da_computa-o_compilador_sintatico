@@ -1,20 +1,22 @@
 package mini_compiler;
 
+import exceptions.SyntacticException;
 import lexical.Scanner;
 import lexical.Token;
+import syntactic.Parser;
 
 public class Main {
 	
 	public static void main(String[] args) {
 		Scanner sc = new Scanner("programa.mc");
-		Token tk;
 		try {
-			do {
-				tk = sc.nextToken();
-				System.out.println(tk);
-			} while (tk!=null);
+			Parser parser = new Parser(sc);
+			parser.E();
+			System.out.println("Compilation successful");
+		} catch (SyntacticException e) {
+			System.out.println("Syntactic error: " + e.getMessage());
 		} catch (Exception e) {
-			e.printStackTrace();
+			System.out.println(e.getMessage());
 		}
 	}
 
