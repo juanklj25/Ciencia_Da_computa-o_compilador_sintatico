@@ -46,6 +46,8 @@ public class Scanner {
 					return new Token(TokenType.MATH_OPERATOR, content);
 				}else if(isSpace(currentChar)) {
 					this.state = 0;
+				} else if (istwopoint(currentChar)) {
+					return new Token(TokenType.TWOPOINT,content);
 				} else {
 					throw new Exception("Unrecognized symbol \'" + currentChar + "\'");
 				}
@@ -93,6 +95,8 @@ public class Scanner {
 	private boolean isRelOperator(char c) {
 		return c == '>' || c == '<' || c == '=' || c == '!';
 	}
+
+	private boolean istwopoint(char c){ return c == ':';}
 	
 	private char nextChar() {
 		return sourceCode[pos++];

@@ -8,7 +8,7 @@ import syntactic.Parser;
 public class Main {
 	
 	public static void main(String[] args) {
-		Scanner sc = new Scanner("programa.mc");
+		Scanner sc = new Scanner("programa_checkpoint2.mc");
 		try {
 			Parser parser = new Parser(sc);
 			parser.E();

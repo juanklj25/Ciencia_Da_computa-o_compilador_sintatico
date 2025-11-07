@@ -1,0 +1,34 @@
+G = (V, T, P, S)
+
+V = (E, T, OP)
+T = (id, num, +, -, *, /)
+S = E
+
+P:
+	1. E  ->   E OP T | T
+	2. T  ->  id | num
+	3. OP ->  + | - | * | /
+
+Precisamos transformar a nossa gramática em LL(1). Para isso, teremos
+que remover a recursividade direta à esquerda da regra 1.
+
+Sabemos que, para uma gramática da forma:
+	A -> A alpha | beta 
+Podemos transformá-la:
+	A  -> beta A'
+	A' -> alpha A' | &
+
+Então, aplicando a regra 1 da gramática acima teremos:
+	1.  E  -> T E'
+	1.1 E' -> OP T E' | &
+	2.  T  ->  id | num
+	3.  OP ->  + | - | * | /
+
+
+
+
+
+
+ 
+
+	
