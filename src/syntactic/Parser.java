@@ -18,7 +18,7 @@ public class Parser {
 		if(token.getType()== expectedType){
 			token = scanner.nextToken();
 		}else{
-			throw new SyntacticException("esperando"+expectedType+"encontrado"+token.getType()+token.getText());
+			throw new SyntacticException("esperando "+expectedType+" encontrado "+token.getType()+token.getText());
 		}
 	}
 
@@ -53,27 +53,82 @@ public class Parser {
 			}
 			atual(TokenType.RIGHT_PAR);
 			atual(TokenType.SEMICOLON);
-		}else if (token.getType() == TokenType.IF){
+		} else if (token.getType() == TokenType.IDENTIFIER) {
+			atual(TokenType.IDENTIFIER);
+			atual(TokenType.ASSIGNMENT);
+			expressao_A();
+			atual(TokenType.SEMICOLON);
+		} else if (token.getType() == TokenType.IF){
 			atual(TokenType.IF);
 			ESPRESSAO_R();
 			atual(TokenType.THEN);
 			atual(TokenType.LEFT_KEY);
 			PROXIMOS_TUDO();
-
+			atual(TokenType.RIGHT_KEY);
 		}else if (token.getType() == TokenType.INPUT){
 			atual(TokenType.INPUT);
-			atual(TokenType.RIGHT_PAR);
-			atual(TokenType.IDENTIFIER);
 			atual(TokenType.LEFT_PAR);
+			atual(TokenType.IDENTIFIER);
+			atual(TokenType.RIGHT_PAR);
 			atual(TokenType.SEMICOLON);
 		}
 	}
 
-	private void ESPRESSAO_R() {
-		R();
+	private void expressao_A() throws Exception {
+		A();
+		while (token.getType() == TokenType.MATH_OPERATOR) {
+			if (!token.getText().equals("*") && !token.getText().equals("/")) {
+				token = scanner.nextToken();
+				A();
+			} else {
+				break;
+			}
+		}
 	}
 
-	private void R() {
+	private void A() throws Exception {
+		fator_A();
+		while (token.getType() == TokenType.MATH_OPERATOR) {
+			if (token.getText().equals("*") || token.getText().equals("/")) {
+				token = scanner.nextToken();
+				fator_A();
+			} else {
+				break;
+			}
+		}
+	}
+
+	private void fator_A() throws Exception {
+		if (token.getType() == TokenType.IDENTIFIER || token.getType() == TokenType.NUMBER) {
+			token = scanner.nextToken();
+		} else if (token.getType() == TokenType.LEFT_PAR) {
+			atual(TokenType.LEFT_PAR);
+			expressao_A();
+			atual(TokenType.RIGHT_PAR);
+		} else {
+			throw new SyntacticException("Esperando ID, numero ou '(', encontrado " + token.getType() + " (" + token.getText() + ")");
+		}
+	}
+
+	private void ESPRESSAO_R() throws Exception {
+		R();
+		while(token.getType() == TokenType.LOGIC_E ||token.getType() == TokenType.LOGIC_OU ){
+			token = scanner.nextToken();
+			R();
+		}
+	}
+	private void R() throws Exception {
+		if (token.getType() == TokenType.LEFT_PAR){
+			atual(TokenType.LEFT_PAR);
+			ESPRESSAO_R();
+			atual(TokenType.RIGHT_PAR);
+		}else{
+			expressao_A();
+			if (token.getType() == TokenType.REL_OPERATOR){
+				token =scanner.nextToken();
+				expressao_A();
+			}
+		}
 	}
 
 	private void VAR() throws Exception {
