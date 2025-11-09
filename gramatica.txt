@@ -1,72 +1,37 @@
-programa : 
-	':' 'DECLARACOES' listaDeclaracoes ':' 'ALGORITMO' listaComandos;
+main {
+    var {
+        x:int;
+        y:int;
+        z:int;
+        temp:int;
+    }
 
-listaDeclaracoes : 
-	declaracao listaDeclaracoes | 
-	declaracao;
+    # Ordena três números em ordem crescente
+    input(x);
+    input(y);
+    input(z);
 
-declaracao : 
-	VARIAVEL ':' tipoVar;
+    if x > y then {
+        temp <- y;
+        y <- x;
+        x <- temp;
+    }
 
-tipoVar : 
-	'INTEIRO' | 
-	'REAL';
+    if (x > z E y <= z OU x != z) then {
+        temp <- z;
+        z <- x;
+        x <- temp;
+    }
 
-expressaoAritmetica : 
-	expressaoAritmetica '+' termoAritmetico | 
-	expressaoAritmetica '-' termoAritmetico | 
-	termoAritmetico;
+    if y > z then {
+        temp <- z;
+        z <- y;
+        y <- temp;
+    }
 
-termoAritmetico : 
-	termoAritmetico '*' fatorAritmetico | 
-	termoAritmetico '/' fatorAritmetico | 
-	fatorAritmetico;
+    print("Ordem crescente:");
+    print(x);
+    print(y);
+    print(z);
+}
 
-fatorAritmetico : 
-	NUMINT | 
-	NUMREAL | 
-	VARIAVEL | 
-	LEFT_PAR expressaoAritmetica RIGHT_PAR
-
-expressaoRelacional : 
-	expressaoRelacional operadorBooleano termoRelacional | 
-	termoRelacional;
-
-termoRelacional : 
-	expressaoAritmetica OP_REL expressaoAritmetica | 
-	LEFT_PAR expressaoRelacional RIGHT_PAR;
-
-operadorBooleano : 
-	'E' | 
-	'OU';
-
-listaComandos : 
-	comando listaComandos | 
-	comando;
-
-comando : 
-	comandoAtribuicao | 
-	comandoEntrada | 
-	comandoSaida | 
-	comandoCondicao | 
-	comandoRepeticao | 
-	subAlgoritmo;
-
-comandoAtribuicao : 
-	'VARIAVEL' = expressaoAritmetica;
-
-comandoEntrada : 
-	'LER' VARIAVEL;
-
-comandoSaida : 
-	'IMPRIMIR' LEFT_PAR (VARIAVEL | CADEIA) RIGHT_PAR;
-
-comandoCondicao : 
-	'SE' expressaoRelacional 'ENTAO' comando | 
-	'SE' expressaoRelacional 'ENTAO' comando 'SENAO' comando;
-
-comandoRepeticao : 
-	'ENQUANTO' expressaoRelacional comando;
-
-subAlgoritmo : 
-	'INICIO' listaComandos 'FIM';

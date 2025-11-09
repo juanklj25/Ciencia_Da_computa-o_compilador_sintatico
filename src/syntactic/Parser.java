@@ -6,55 +6,96 @@ import lexical.Token;
 import util.TokenType;
 
 public class Parser {
-	
+
 	private Scanner scanner;
 	private Token token;
-	
+
 	public Parser(Scanner scanner) throws Exception {
 		this.scanner = scanner;
 		token = this.scanner.nextToken();
 	}
-	
-	public void E() throws Exception {
-		T();
-		El();		
-	}
-	
-	public void El() throws Exception {
-		if(token != null) {			
-			OP();
-			T();
-			El();
-		}
-	}
-	
-	public void T() throws Exception, SyntacticException {
-		if(token == null) {
-			return;
-		} else if(token.getType() == TokenType.IDENTIFIER || token.getType() == TokenType.NUMBER) {
+	public void atual(TokenType expectedType) throws Exception{
+		if(token.getType()== expectedType){
 			token = scanner.nextToken();
-		} else {
-			throw new SyntacticException("Expected ID or Number, found " + token.getType() + "("+token.getText()+")");
+		}else{
+			throw new SyntacticException("esperando"+expectedType+"encontrado"+token.getType()+token.getText());
 		}
-		
-	}
-	
-	public void OP() throws Exception, SyntacticException {
-		if(token.getType() == TokenType.MATH_OPERATOR) {
-			token = scanner.nextToken();
-		} else {
-			throw new SyntacticException("Expected MATH_OPERATOR, found " + token.getType() + "("+token.getText()+")");
-		}		
 	}
 
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+	public void PROGRAMA() throws Exception{
+		atual(TokenType.MAIN);
+		atual(TokenType.LEFT_KEY);
+		VAR();
+		PROXIMOS_TUDO();
+		atual(TokenType.RIGHT_KEY);
+		if(token != null){
+			throw new SyntacticException("Erro no token"+ token.getType()+token.getText());
+		}
+	}
+
+	private void PROXIMOS_TUDO() throws Exception {
+		while(TokenType.PRINT ==token.getType()
+				||TokenType.IF ==token.getType()
+				||TokenType.IDENTIFIER ==token.getType()
+				||TokenType.INPUT ==token.getType()){
+			PROXIMO();
+		};
+	}
+
+	private void PROXIMO() throws Exception {
+		if(token.getType() == TokenType.PRINT){
+			atual(TokenType.PRINT);
+			atual(TokenType.LEFT_PAR);
+			if (token.getType() == TokenType.IDENTIFIER || token.getType() == TokenType.STRING_LITERAL) {
+				token = scanner.nextToken();
+			} else {
+				throw new SyntacticException("Esperando um indetificador ou um Strig" + token.getType());
+			}
+			atual(TokenType.RIGHT_PAR);
+			atual(TokenType.SEMICOLON);
+		}else if (token.getType() == TokenType.IF){
+			atual(TokenType.IF);
+			ESPRESSAO_R();
+			atual(TokenType.THEN);
+			atual(TokenType.LEFT_KEY);
+			PROXIMOS_TUDO();
+
+		}else if (token.getType() == TokenType.INPUT){
+			atual(TokenType.INPUT);
+			atual(TokenType.RIGHT_PAR);
+			atual(TokenType.IDENTIFIER);
+			atual(TokenType.LEFT_PAR);
+			atual(TokenType.SEMICOLON);
+		}
+	}
+
+	private void ESPRESSAO_R() {
+		R();
+	}
+
+	private void R() {
+	}
+
+	private void VAR() throws Exception {
+		if (token.getType() ==TokenType.VAR){
+			atual(TokenType.VAR);
+			atual(TokenType.LEFT_KEY);
+			todo_texto();
+			atual(TokenType.RIGHT_KEY);
+		}
+	}
+
+	private void todo_texto() throws Exception {
+		while(TokenType.IDENTIFIER == token.getType()){
+			texto();
+			atual(TokenType.SEMICOLON);
+		}
+	}
+
+	private void texto() throws Exception {
+		atual(TokenType.IDENTIFIER);
+		atual(TokenType.TWOPOINT);
+		atual(TokenType.INT);
+	}
+
 }
